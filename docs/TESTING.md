@@ -3,32 +3,46 @@
 ## Running
 
 ```sh
-mvn test                  # JUnit 5 and jqwik tests, with a JaCoCo report in target/site/jacoco/
+mvn test                  # JUnit 5 suite
 java scripts/Check.java   # every gate, as CI and the factory run it
 ```
 
+`mvn test` runs the suite. `PostgresReservationRepositoryTest` is annotated
+`@Testcontainers(disabledWithoutDocker = true)`: it starts `postgres:16-alpine` when Docker is
+available and is skipped otherwise, so the suite passes offline.
+
 ## Policy
 
-- Line coverage of the library (measured by JaCoCo) must stay at or above 80 %; the gate fails
-  below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`assertThrows`) and their messages.
-- Property tests (jqwik `@Property`) state invariants such as idempotence or round trips.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
+- Tests assert observable effects: returned values, the `PaymentSaga.Outcome`, thrown exceptions
+  and their `code()` and message.
+- Application tests use hand-written fakes of the ports (`TestDoubles.FakeRoomRepository`,
+  `TestDoubles.FakeReservationRepository`, `TestDoubles.FakePaymentGateway`); no Spring context
+  and no container is started for them.
+- The payment saga is exercised over 200 seeded runs with a failure injected at each of its three
+  steps; every run must end `COMPLETED` or `COMPENSATED`, and a compensated run must leave no held
+  room and no charge behind.
+- The domain and application layers are tested without Spring; only the PostgreSQL adapter test
+  needs an external service.
+- ArchUnit rules check the layer rules of `docs/ARCHITECTURE.md` from the same suite.
 
 ## Tiers
 
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Tag the test class or method
-  with `@Tag("conformance")`; Surefire excludes the tag unless `scripts/Check.java` runs with
-  `FABRICA_CI=1`, while the lint gate always compiles it. The CI `conformance` job sets
-  `FABRICA_CI=1` and runs the full suite. Tools are installed by the optional
-  `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned SHA-256), and
-  tests skip cleanly (`Assumptions.assumeTrue`) when their tool is missing.
+- Local tier: every test that needs no external service, including `PaymentSagaTest` and the
+  ArchUnit rules. This is what `mvn test` runs offline.
+- Docker-gated tier: `PostgresReservationRepositoryTest`, skipped with a visible warning when
+  Docker is missing.
 
 ## Layout
 
-Tests live in `src/test/java/` in the library's package, one `*Test.java` class per area.
-Fixtures and golden files go in `src/test/resources/fixtures/`.
+Tests live in `src/test/java/` and mirror the package of the code they cover:
+
+- `io.github.trysac.hex_hotel_reservations.application.PaymentSagaTest` - covers
+  `PaymentSaga.run`: a run where every step succeeds returns `COMPLETED`, and runs with a failure
+  injected at `HOLD_ROOM`, `CHARGE` or `CONFIRM` return `COMPENSATED` with no held room and no
+  charge left.
+- `io.github.trysac.hex_hotel_reservations.adapters.persistence.PostgresReservationRepositoryTest` -
+  covers `PostgresReservationRepository` against a Testcontainers PostgreSQL:
+  `savesAndFindsAReservation` (upsert, then read back status and guest name),
+  `findsOverlappingStaysAndSkipsCancelledOnes` (overlap query ignores `CANCELLED`),
+  `rejectsSavingAnOverlappingActiveStayAtomically` (the `no_overlap` constraint raises
+  `OverlappingStayException` with code `OVERLAPPING_STAY` and stores nothing) and `unknownIdIsEmpty`.

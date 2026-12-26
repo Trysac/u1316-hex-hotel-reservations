@@ -30,7 +30,7 @@ authentication layer of its own.
   characters.
 - **SQL injection.** `PostgresReservationRepository` binds every value through `JdbcTemplate`
   placeholders; no SQL is built from caller input.
-- **Supply chain.** Spring Boot 3.5.16, `org.postgresql:postgresql` 42.7.15, Testcontainers 1.21.4
+- **Supply chain.** Spring Boot 4.1.4, `org.postgresql:postgresql` 42.7.15, Testcontainers 1.21.4
   and `archunit-junit5` 1.5.1 are pinned to exact versions, and the factory gates scan secrets
   and resolved artifacts.
 

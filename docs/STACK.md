@@ -6,8 +6,8 @@
 |---|---|
 | Java 21 (LTS) | `maven.compiler.release` 21; records (`Stay`, `Money`, `RoomId`, `ReservationId`), sealed interfaces (`DomainEvent`) and pattern matching. |
 | Maven | The standard Java build; every plugin pinned to an exact version in `pom.xml`. |
-| `spring-boot-starter-web` 3.5.16 | The inbound REST adapter: `@RestController`, `@RequestMapping`, `@PostMapping`, `@GetMapping`. |
-| `spring-boot-starter-jdbc` 3.5.16 | `JdbcTemplate` and the Spring JDBC exception hierarchy used by `PostgresReservationRepository`. |
+| `spring-boot-starter-web` 4.1.4 | The inbound REST adapter: `@RestController`, `@RequestMapping`, `@PostMapping`, `@GetMapping`. |
+| `spring-boot-starter-jdbc` 4.1.4 | `JdbcTemplate` and the Spring JDBC exception hierarchy used by `PostgresReservationRepository`. |
 | `org.postgresql:postgresql` 42.7.15 | JDBC driver for the PostgreSQL adapter. |
 | JUnit 5 (Jupiter) | The test platform for every test class. |
 | Testcontainers 1.21.4 (`postgresql`, `junit-jupiter`) | Starts a real PostgreSQL for the adapter test and skips that test when Docker is missing (`disabledWithoutDocker = true`). |

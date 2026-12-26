@@ -82,6 +82,14 @@ Every error extends `HexHotelException` and carries a stable `code()`:
 
 ## Install
 
+The artifact is not on Maven Central yet. Build it from the source (Java 21, Maven 3.9):
+
+```bash
+git clone https://github.com/Trysac/u1316-hex-hotel-reservations
+cd u1316-hex-hotel-reservations
+mvn install -DskipTests
+```
+
 ```xml
 <dependency>
   <groupId>io.github.trysac</groupId>
